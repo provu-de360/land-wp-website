@@ -1,0 +1,23 @@
+<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8cc084"/>
+      <stop offset="100%" stop-color="#1f5e3b"/>
+    </linearGradient>
+    <linearGradient id="sunR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff1b8"/>
+      <stop offset="100%" stop-color="#d9a441"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="300" fill="url(#bgR)"/>
+  <circle cx="385" cy="70" r="34" fill="url(#sunR)" opacity="0.9"/>
+  <path d="M0 190 Q120 140 250 178 T480 158 L480 300 L0 300 Z" fill="#184a2d" opacity="0.55"/>
+  <path d="M0 225 Q150 185 300 212 T480 195 L480 300 L0 300 Z" fill="#10331e" opacity="0.72"/>
+  <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" fill="rgba(255,255,255,0.14)">
+    <rect x="48" y="168" width="90" height="62" rx="8"/>
+    <rect x="152" y="176" width="90" height="62" rx="8"/>
+    <rect x="256" y="166" width="90" height="62" rx="8"/>
+    <rect x="360" y="158" width="80" height="62" rx="8"/>
+  </g>
+  <path d="M24 268 Q210 232 456 244" fill="none" stroke="#f2ca70" stroke-width="4" stroke-dasharray="8 8" opacity="0.85"/>
+</svg>
