@@ -32,10 +32,18 @@
 <li><strong>Address:</strong> P.O, police station, 871/1, Diamond Harbour Rd, State Bank Park, Thakurpukur, Kolkata, West Bengal 700063</li>
 </ul>
 <div class="ld-ft-social">
-<a href="#" aria-label="Facebook">Facebook</a>
-<a href="#" aria-label="Instagram">Instagram</a>
-<a href="#" aria-label="YouTube">YouTube</a>
-<a href="#" aria-label="WhatsApp">WhatsApp</a>
+<a href="<?php echo esc_url(home_url('/our-projects/#')); ?>" aria-label="Facebook">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5h-2.1c-2.3 0-3.8 1.5-3.8 3.9v1.8H7.5v3h2.1v8.3H13v-8.3h2.4l.4-3H13V7.7c0-.9.2-1.4 1.4-1.4h1.1V3.5z"/></svg><span>Facebook</span>
+</a>
+<a href="<?php echo esc_url(home_url('/our-projects/#')); ?>" aria-label="Instagram">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.1" y="3.1" width="17.8" height="17.8" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.8" cy="6.5" r="1.1"/></svg><span>Instagram</span>
+</a>
+<a href="<?php echo esc_url(home_url('/our-projects/#')); ?>" aria-label="YouTube">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="5.2" width="19.6" height="13.6" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5v7l5.8-3.5z"/></svg><span>YouTube</span>
+</a>
+<a href="<?php echo esc_url(home_url('/our-projects/#')); ?>" aria-label="WhatsApp">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 11.8a8.1 8.1 0 0 1-12.1 7L4 20l1.2-3.8a8.1 8.1 0 1 1 14.9-4.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.3c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-2 .5-1-.2-2.4-.8-3.8-2.1-1.2-1.1-2-2.5-2.2-3.5-.2-.9.1-1.7.8-2.4z" fill="currentColor"/></svg><span>WhatsApp</span>
+</a>
 </div>
 </div>
 </div>
