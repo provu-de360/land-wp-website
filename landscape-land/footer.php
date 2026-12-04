@@ -93,6 +93,62 @@
     });
   }
 
+  var typewriter=document.querySelector('.ld-typewriter');
+  if(!typewriter){
+    var heroHeading=document.querySelector('.ld-hero h1');
+    if(heroHeading){
+      var textWalker=document.createTreeWalker(heroHeading,NodeFilter.SHOW_TEXT),textNode;
+      while((textNode=textWalker.nextNode())){
+        var oldPhrase='Fast-Growing Location',phraseStart=textNode.nodeValue.indexOf(oldPhrase);
+        if(phraseStart<0)continue;
+        var beforePhrase=textNode.nodeValue.slice(0,phraseStart)+'Fast-';
+        var afterPhrase=textNode.nodeValue.slice(phraseStart+oldPhrase.length);
+        typewriter=document.createElement('span');
+        typewriter.className='ld-typewriter';
+        typewriter.setAttribute('data-words','Growing Location|Prime Location');
+        typewriter.setAttribute('aria-live','off');
+        typewriter.textContent='Growing Location';
+        textNode.nodeValue=beforePhrase;
+        heroHeading.insertBefore(typewriter,textNode.nextSibling);
+        if(afterPhrase){
+          heroHeading.insertBefore(document.createTextNode(afterPhrase),typewriter.nextSibling);
+        }
+        break;
+      }
+    }
+  }
+  if(typewriter&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var phrases=(typewriter.getAttribute('data-words')||'').split('|').filter(Boolean);
+    if(phrases.length>1){
+      var phraseIndex=0,characterIndex=phrases[0].length,deleting=true;
+      function typeNextCharacter(){
+        var phrase=phrases[phraseIndex];
+        if(deleting){
+          characterIndex--;
+          typewriter.textContent=phrase.slice(0,characterIndex);
+          if(characterIndex===0){
+            deleting=false;
+            phraseIndex=(phraseIndex+1)%phrases.length;
+            window.setTimeout(typeNextCharacter,350);
+            return;
+          }
+          window.setTimeout(typeNextCharacter,55);
+          return;
+        }
+
+        characterIndex++;
+        typewriter.textContent=phrase.slice(0,characterIndex);
+        if(characterIndex===phrase.length){
+          deleting=true;
+          window.setTimeout(typeNextCharacter,1500);
+          return;
+        }
+        window.setTimeout(typeNextCharacter,95);
+      }
+      window.setTimeout(typeNextCharacter,700);
+    }
+  }
+
   update();
 })();
 </script>

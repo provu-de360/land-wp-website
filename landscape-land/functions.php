@@ -229,15 +229,151 @@ function ld_sync_home_page($update_existing = false){
   }
 }
 
-/* Create the Home page on activation: each section is an Elementor HTML widget */
+/* Create the default Contact Us page without overwriting an existing page */
+function ld_sync_contact_page(){
+  $existing_id = (int) get_option('ld_contact_id');
+  $existing_post = $existing_id ? get_post($existing_id) : null;
+  if(!$existing_post){
+    $existing_post = get_page_by_path('contact-us');
+  }
+  if($existing_post){
+    $contact_id = (int) $existing_post->ID;
+    update_option('ld_contact_id',$contact_id);
+    if(get_post_meta($contact_id,'_elementor_edit_mode',true)!=='builder'){
+      ld_set_page_elementor_metadata($contact_id,'','contact');
+    }
+    return;
+  }
+
+  $sections = ld_sections();
+  $content = $sections['contact'] ?? '<h1>Contact Us</h1>';
+  $had_kses = has_filter('content_save_pre','wp_filter_post_kses') !== false;
+  if($had_kses && function_exists('kses_remove_filters')) kses_remove_filters();
+  $id = wp_insert_post([
+    'post_title'=>'Contact Us',
+    'post_name'=>'contact-us',
+    'post_type'=>'page',
+    'post_status'=>'publish',
+    'post_content'=>$content,
+  ]);
+  if($had_kses && function_exists('kses_init')) kses_init();
+
+  if($id && !is_wp_error($id)){
+    update_option('ld_contact_id',(int) $id);
+    ld_set_page_elementor_metadata((int) $id,$content,'contact');
+  }
+}
+
+/* Create the default About Us page without overwriting an existing page */
+function ld_sync_about_page(){
+  $existing_id = (int) get_option('ld_about_id');
+  $existing_post = $existing_id ? get_post($existing_id) : null;
+  if(!$existing_post){
+    $existing_post = get_page_by_path('about-us');
+  }
+  if($existing_post){
+    $about_id = (int) $existing_post->ID;
+    update_option('ld_about_id',$about_id);
+    if(get_post_meta($about_id,'_elementor_edit_mode',true)!=='builder'){
+      ld_set_page_elementor_metadata($about_id,'','about-us');
+    }
+    return;
+  }
+
+  $content = ld_about_page_content();
+  $had_kses = has_filter('content_save_pre','wp_filter_post_kses') !== false;
+  if($had_kses && function_exists('kses_remove_filters')) kses_remove_filters();
+  $id = wp_insert_post([
+    'post_title'=>'About Us',
+    'post_name'=>'about-us',
+    'post_type'=>'page',
+    'post_status'=>'publish',
+    'post_content'=>$content,
+  ]);
+  if($had_kses && function_exists('kses_init')) kses_init();
+
+  if($id && !is_wp_error($id)){
+    update_option('ld_about_id',(int) $id);
+    ld_set_page_elementor_metadata((int) $id,$content,'about-us');
+  }
+}
+
+function ld_about_page_content(){
+  return '<section class="ld-glass-sec" id="about-us"><div class="ld-wrap">'
+    .'<span class="ld-glass-kicker">About Shrey Properties</span>'
+    .'<h2>Helping You Explore Land Opportunities</h2>'
+    .'<p class="ld-sub">We help individuals and families explore land and property options, understand the buying process, and arrange a site visit.</p>'
+    .'<div class="ld-grid-3">'
+    .'<div class="ld-glass-card"><h3>Land &amp; Plot Options</h3><p>Explore residential, commercial, and farm land options to find a property that suits your goals.</p></div>'
+    .'<div class="ld-glass-card"><h3>Guidance Through the Process</h3><p>Get help understanding the steps involved in choosing a plot, reviewing details, and moving forward.</p></div>'
+    .'<div class="ld-glass-card"><h3>Site Visit Assistance</h3><p>Contact our team to discuss available options and arrange a visit to a property of interest.</p></div>'
+    .'</div>'
+    .'<p class="ld-sub" style="margin-top:32px;margin-bottom:0"><a class="ld-btn" href="'.esc_url(home_url('/contact-us')).'">Contact Us</a></p>'
+    .'</div></section>';
+}
+
+/* Make a page editable in Elementor while preserving its existing content */
+function ld_set_page_elementor_metadata($page_id,$content='',$section='contact'){
+  if(!$page_id) return;
+
+  if($content===''){
+    $content = get_post_field('post_content',$page_id);
+  }
+
+  $section_id = substr(md5('ld-'.$section.'-section-'.$page_id),0,7);
+  $column_id = substr(md5('ld-'.$section.'-column-'.$page_id),0,7);
+  $widget_id = substr(md5('ld-'.$section.'-widget-'.$page_id),0,7);
+  $elementor_data = [[
+    'id'=>$section_id,
+    'elType'=>'section',
+    'settings'=>[
+      'layout'=>'full_width',
+      'gap'=>'no',
+      'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false],
+      '_element_id'=>$section,
+      'css_classes'=>'ld-'.$section.'-page-section',
+    ],
+    'elements'=>[[
+      'id'=>$column_id,
+      'elType'=>'column',
+      'settings'=>['_column_size'=>100,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]],
+      'elements'=>[[
+        'id'=>$widget_id,
+        'elType'=>'widget',
+        'widgetType'=>'html',
+        'settings'=>['html'=>$content],
+        'elements'=>[],
+      ]],
+      'isInner'=>false,
+    ]],
+    'isInner'=>false,
+  ]];
+
+  update_post_meta($page_id,'_elementor_edit_mode','builder');
+  update_post_meta($page_id,'_elementor_template_type','wp-page');
+  update_post_meta($page_id,'_elementor_version','3.20.0');
+  update_post_meta($page_id,'_elementor_data',wp_slash(wp_json_encode($elementor_data)));
+  update_post_meta($page_id,'_wp_page_template','elementor_header_footer');
+  delete_post_meta($page_id,'_elementor_css');
+
+  if(class_exists('\Elementor\Core\Files\CSS\Post')){
+    \Elementor\Core\Files\CSS\Post::create($page_id)->update();
+  }
+}
+
+/* Create default pages on activation */
 add_action('after_switch_theme',function(){
   ld_sync_home_page(false);
+  ld_sync_contact_page();
+  ld_sync_about_page();
 });
 
 /* Sync Home page sections automatically when theme version or inc/sections.php changes */
 add_action('init',function(){
   $sec_file = get_template_directory().'/inc/sections.php';
   $stamp = LD_THEME_VERSION.':'.(file_exists($sec_file) ? (string) filemtime($sec_file) : '0');
+  ld_sync_contact_page();
+  ld_sync_about_page();
   if(get_option('ld_sections_stamp') === $stamp) return;
   ld_sync_home_page(true);
   update_option('ld_sections_stamp',$stamp);
@@ -252,7 +388,15 @@ function ld_handle_contact(){
   $b .= "Interest: ".sanitize_text_field($_POST['interest'] ?? '')."\n\n";
   $b .= sanitize_textarea_field($_POST['message'] ?? '');
   wp_mail(get_option('admin_email'),'New land enquiry - '.get_bloginfo('name'),$b);
-  wp_safe_redirect(add_query_arg('sent','1',home_url('/')).'#contact'); exit;
+  $redirect = wp_get_referer();
+  if(!$redirect){
+    $redirect = home_url('/contact-us');
+  }
+  $redirect = add_query_arg('sent','1',$redirect);
+  if(strpos($redirect,'#') === false){
+    $redirect .= '#contact';
+  }
+  wp_safe_redirect($redirect); exit;
 }
 add_action('admin_post_nopriv_ld_contact','ld_handle_contact');
 add_action('admin_post_ld_contact','ld_handle_contact');

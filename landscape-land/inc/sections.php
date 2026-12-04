@@ -3,7 +3,7 @@ function ld_hero_parts(){
   $img_url = esc_url(get_template_directory_uri().'/assets/hero-enclave.svg');
 
   $left = '<div class="ld-pill"><span class="ld-dot"></span>RERA &amp; Govt. Approved &bull; Prime Growth Corridor</div>'
-    .'<h1>Own Your <span>Dream Land</span> in a Fast-Growing Location</h1>'
+    .'<h1>Own Your <span>Dream Land</span> in a Fast-<span class="ld-typewriter" data-words="Growing Location|Prime Location" aria-live="off">Growing Location</span></h1>'
     .'<p class="ld-hero-lead">Clear-title, ready-to-build plots with wide paved roads, underground utilities, and flexible payment plans designed for safe long-term appreciation.</p>'
     .'<div class="ld-hero-actions">'
     .'<a class="ld-btn" href="#plots">Explore Plots &rarr;</a>'
