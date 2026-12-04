@@ -149,6 +149,51 @@
     }
   }
 
+  var projectFilters=document.querySelectorAll('[data-project-filter]'),projectCards=document.querySelectorAll('.ld-project-card');
+  function getProjectCategory(card){
+    var label=card.querySelector('.ld-project-category');
+    if(label){
+      var labelText=label.textContent.trim().toLowerCase();
+      if(labelText==='farm land') return 'farm';
+      return labelText.replace(/\s+/g,'-');
+    }
+    var category=card.getAttribute('data-project-category');
+    if(category) return category;
+    var classes=card.className.split(/\s+/);
+    for(var i=0;i<classes.length;i++){
+      if(classes[i].indexOf('ld-project-category-')===0) return classes[i].replace('ld-project-category-','');
+    }
+    return '';
+  }
+  function updateProjectFilterCounts(){
+    var cards=document.querySelectorAll('.ld-project-card');
+    projectFilters.forEach(function(filter){
+      var category=filter.getAttribute('data-project-filter'),count=0;
+      cards.forEach(function(card){
+        if(category==='all'||getProjectCategory(card)===category) count++;
+      });
+      var countElement=filter.querySelector('.ld-project-filter-count');
+      if(countElement) countElement.textContent=' ('+count+')';
+    });
+  }
+  if(projectFilters.length&&projectCards.length){
+    updateProjectFilterCounts();
+    projectFilters.forEach(function(filter){
+      filter.addEventListener('click',function(){
+        var category=filter.getAttribute('data-project-filter');
+        updateProjectFilterCounts();
+        projectFilters.forEach(function(button){
+          var selected=button===filter;
+          button.classList.toggle('is-active',selected);
+          button.setAttribute('aria-pressed',selected?'true':'false');
+        });
+        document.querySelectorAll('.ld-project-card').forEach(function(card){
+          card.hidden=category!=='all'&&getProjectCategory(card)!==category;
+        });
+      });
+    });
+  }
+
   update();
 })();
 </script>

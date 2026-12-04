@@ -10,12 +10,92 @@ add_action('after_setup_theme',function(){
   register_nav_menus(['primary'=>'Primary Menu']);
 });
 
+add_filter('wp_nav_menu_objects',function($items,$args){
+  if(empty($args->theme_location) || $args->theme_location!=='primary') return $items;
+
+  $home_index = null;
+  $projects_index = null;
+  $blogs_index = null;
+  $home_path = untrailingslashit((string) wp_parse_url(home_url('/'),PHP_URL_PATH));
+  $projects_path = untrailingslashit((string) wp_parse_url(home_url('/our-projects/'),PHP_URL_PATH));
+  $blogs_id = (int) get_option('ld_blogs_id');
+  $blogs_page = $blogs_id ? get_post($blogs_id) : null;
+  $blogs_path = $blogs_page ? untrailingslashit((string) wp_parse_url(get_permalink($blogs_id),PHP_URL_PATH)) : '';
+  foreach($items as $index=>$item){
+    $item_path = untrailingslashit((string) wp_parse_url($item->url,PHP_URL_PATH));
+    $item_title = trim(wp_strip_all_tags($item->title));
+    $item_slug = $item->object==='page' ? get_post_field('post_name',(int) $item->object_id) : trim($item_path,'/');
+    if(empty($item->menu_item_parent)){
+      if($item_title==='Home' || $item_path===$home_path) $home_index = $index;
+      if($item_slug==='our-projects' || $item_path===$projects_path) $projects_index = $index;
+    }
+  }
+
+  if($home_index!==null && $projects_index!==null && $projects_index!==$home_index+1){
+    $projects_item = $items[$projects_index];
+    array_splice($items,$projects_index,1);
+    if($projects_index<$home_index) $home_index--;
+    array_splice($items,$home_index+1,0,[$projects_item]);
+  }
+
+  if($blogs_page && $blogs_page->post_status==='publish'){
+    foreach($items as $index=>$item){
+      $item_path = untrailingslashit((string) wp_parse_url($item->url,PHP_URL_PATH));
+      $item_slug = $item->object==='page' ? get_post_field('post_name',(int) $item->object_id) : trim($item_path,'/');
+      if($item_slug==='blogs' || ($blogs_path!=='' && $item_path===$blogs_path)){
+        $blogs_index = $index;
+        break;
+      }
+    }
+    if($blogs_index!==null){
+      $blogs_item = $items[$blogs_index];
+      array_splice($items,$blogs_index,1);
+      $blogs_item->menu_item_parent = '0';
+      $items[] = $blogs_item;
+    } else {
+      $is_blogs_page = is_page($blogs_id);
+      $classes = ['menu-item','menu-item-type-post_type','menu-item-object-page','menu-item-'.$blogs_id];
+      if($is_blogs_page) $classes = array_merge($classes,['current-menu-item','current_page_item']);
+      $items[] = (object) [
+        'ID'=>0,
+        'db_id'=>0,
+        'menu_item_parent'=>'0',
+        'object_id'=>$blogs_id,
+        'object'=>'page',
+        'type'=>'post_type',
+        'type_label'=>__('Page'),
+        'title'=>get_the_title($blogs_id),
+        'url'=>get_permalink($blogs_id),
+        'target'=>'',
+        'attr_title'=>'',
+        'description'=>'',
+        'classes'=>$classes,
+        'xfn'=>'',
+        'current'=>$is_blogs_page,
+        'current_item_parent'=>false,
+        'current_item_ancestor'=>false,
+        'current_item'=>$is_blogs_page,
+      ];
+    }
+  }
+
+  return array_values($items);
+},10,2);
+
 add_action('wp_enqueue_scripts',function(){
   $style_path = get_stylesheet_directory().'/style.css';
   $style_ver = file_exists($style_path) ? (string) filemtime($style_path) : LD_THEME_VERSION;
   wp_enqueue_style('ld-font','https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',[],null);
   wp_enqueue_style('ld-style',get_stylesheet_uri(),[],$style_ver);
 },99);
+
+/* The Contact Us page uses static HTML widgets and does not need Elementor's frontend runtime */
+add_action('wp_footer',function(){
+  if(is_admin() || !is_page('contact-us') || isset($_GET['elementor-preview'])) return;
+  foreach(['elementor-frontend','elementor-frontend-modules','elementor-webpack-runtime'] as $handle){
+    wp_dequeue_script($handle);
+  }
+},19);
 
 /* Build Elementor section/column/widget payload from ld_sections() */
 function ld_build_elementor_data(array $sec){
@@ -298,6 +378,348 @@ function ld_sync_about_page(){
   }
 }
 
+/* Create the default Our Projects page without overwriting an existing page */
+function ld_sync_projects_page(){
+  $existing_id = (int) get_option('ld_projects_id');
+  $existing_post = $existing_id ? get_post($existing_id) : null;
+  if(!$existing_post){
+    $existing_post = get_page_by_path('our-projects');
+  }
+  if($existing_post){
+    $projects_id = (int) $existing_post->ID;
+    $update_projects_version = true;
+    update_option('ld_projects_id',$projects_id);
+    $project_elementor_data = (string) get_post_meta($projects_id,'_elementor_data',true);
+    $is_theme_projects_page = strpos(get_post_field('post_content',$projects_id),'data-project-category')!==false || strpos($project_elementor_data,'data-project-category')!==false;
+    if(get_post_meta($projects_id,'_elementor_edit_mode',true)!=='builder'){
+      ld_set_page_elementor_metadata($projects_id,'','projects');
+    } elseif(get_option('ld_projects_content_version')!=='6' && $is_theme_projects_page) {
+      $content = ld_projects_page_content();
+      $updated = wp_update_post(['ID'=>$projects_id,'post_content'=>$content],true);
+      if(!is_wp_error($updated) && $updated){
+        ld_set_page_elementor_metadata($projects_id,$content,'projects');
+      } else {
+        $update_projects_version = false;
+        error_log(is_wp_error($updated) ? $updated->get_error_message() : 'Unable to update generated Our Projects page content.');
+      }
+    }
+    if($update_projects_version) update_option('ld_projects_content_version','6');
+    return;
+  }
+
+  $content = ld_projects_page_content();
+  $had_kses = has_filter('content_save_pre','wp_filter_post_kses') !== false;
+  if($had_kses && function_exists('kses_remove_filters')) kses_remove_filters();
+  $id = wp_insert_post([
+    'post_title'=>'Our Projects',
+    'post_name'=>'our-projects',
+    'post_type'=>'page',
+    'post_status'=>'publish',
+    'post_content'=>$content,
+  ]);
+  if($had_kses && function_exists('kses_init')) kses_init();
+
+  if($id && !is_wp_error($id)){
+    update_option('ld_projects_id',(int) $id);
+    ld_set_page_elementor_metadata((int) $id,$content,'projects');
+    update_option('ld_projects_content_version','6');
+  }
+}
+
+function ld_sync_blogs_page(){
+  $existing_id = (int) get_option('ld_blogs_id');
+  $existing_post = $existing_id ? get_post($existing_id) : null;
+  if(!$existing_post) $existing_post = get_page_by_path('blogs');
+  if($existing_post){
+    $blogs_id = (int) $existing_post->ID;
+    update_option('ld_blogs_id',$blogs_id);
+    if(get_post_meta($blogs_id,'_elementor_edit_mode',true)!=='builder' && trim((string) get_post_field('post_content',$blogs_id))===''){
+      ld_set_page_elementor_metadata($blogs_id,ld_blogs_page_content(),'blogs');
+    }
+    return;
+  }
+
+  $content = ld_blogs_page_content();
+  $id = wp_insert_post([
+    'post_title'=>'Blogs',
+    'post_name'=>'blogs',
+    'post_type'=>'page',
+    'post_status'=>'publish',
+    'post_content'=>$content,
+  ],true);
+  if(!is_wp_error($id) && $id){
+    update_option('ld_blogs_id',(int) $id);
+    ld_set_page_elementor_metadata((int) $id,$content,'blogs');
+  } elseif(is_wp_error($id)){
+    error_log($id->get_error_message());
+  }
+}
+
+function ld_blogs_page_content(){
+  return '<section class="ld-blogs-page"><div class="ld-wrap">'
+    .'<h1>Latest Blogs</h1>'
+    .'<p class="ld-sub">Property news, buying guides, and updates from our team.</p>'
+    .'[ld_blog_posts]'
+    .'</div></section>';
+}
+
+function ld_blog_posts_shortcode(){
+  $paged = max(1,(int) get_query_var('paged'),(int) get_query_var('page'));
+  $posts = new WP_Query([
+    'post_type'=>'post',
+    'post_status'=>'publish',
+    'posts_per_page'=>9,
+    'paged'=>$paged,
+    'ignore_sticky_posts'=>true,
+  ]);
+  if(!$posts->have_posts()) return '<p class="ld-blog-empty">No blog posts published yet. Check back soon.</p>';
+
+  $output = '<div class="ld-blog-grid">';
+  while($posts->have_posts()){
+    $posts->the_post();
+    $url = esc_url(get_permalink());
+    $output .= '<article class="ld-blog-card">';
+    if(has_post_thumbnail()){
+      $output .= '<a class="ld-blog-image" href="'.$url.'">'.get_the_post_thumbnail(get_the_ID(),'large',['loading'=>'lazy','decoding'=>'async']).'</a>';
+    }
+    $output .= '<div class="ld-blog-card-body">'
+      .'<time datetime="'.esc_attr(get_the_date(DATE_W3C)).'">'.esc_html(get_the_date()).'</time>'
+      .'<h2><a href="'.$url.'">'.esc_html(get_the_title()).'</a></h2>'
+      .'<p>'.wp_kses_post(get_the_excerpt()).'</p>'
+      .'<a class="ld-blog-read-more" href="'.$url.'">Read More <span aria-hidden="true">&rarr;</span></a>'
+      .'</div></article>';
+  }
+  $output .= '</div>';
+  if($posts->max_num_pages>1){
+    $output .= '<nav class="ld-blog-pagination" aria-label="Blog pages">'.wp_kses_post(paginate_links([
+      'total'=>$posts->max_num_pages,
+      'current'=>$paged,
+      'type'=>'list',
+    ])).'</nav>';
+  }
+  wp_reset_postdata();
+  return $output;
+}
+add_shortcode('ld_blog_posts','ld_blog_posts_shortcode');
+
+function ld_blogs_elementor_data($page_id){
+  $section_id = substr(md5('ld-blogs-section-'.$page_id),0,7);
+  $column_id = substr(md5('ld-blogs-column-'.$page_id),0,7);
+  $widgets = [
+    [
+      'id'=>substr(md5('ld-blogs-title-'.$page_id),0,7),
+      'elType'=>'widget',
+      'widgetType'=>'heading',
+      'settings'=>['title'=>'Latest Blogs','header_size'=>'h1','_css_classes'=>'ld-blogs-title'],
+      'elements'=>[],
+      'isInner'=>false,
+    ],
+    [
+      'id'=>substr(md5('ld-blogs-intro-'.$page_id),0,7),
+      'elType'=>'widget',
+      'widgetType'=>'text-editor',
+      'settings'=>['editor'=>'Property news, buying guides, and updates from our team.','_css_classes'=>'ld-blogs-intro'],
+      'elements'=>[],
+      'isInner'=>false,
+    ],
+    [
+      'id'=>substr(md5('ld-blogs-shortcode-'.$page_id),0,7),
+      'elType'=>'widget',
+      'widgetType'=>'shortcode',
+      'settings'=>['shortcode'=>'[ld_blog_posts]','_css_classes'=>'ld-blog-posts-shortcode'],
+      'elements'=>[],
+      'isInner'=>false,
+    ],
+  ];
+
+  return [[
+    'id'=>$section_id,
+    'elType'=>'section',
+    'settings'=>['layout'=>'full_width','gap'=>'no','css_classes'=>'ld-blogs-page-section'],
+    'elements'=>[[
+      'id'=>$column_id,
+      'elType'=>'column',
+      'settings'=>['_column_size'=>100,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]],
+      'elements'=>$widgets,
+      'isInner'=>false,
+    ]],
+    'isInner'=>false,
+  ]];
+}
+
+function ld_projects_data(){
+  return [
+    ['category'=>'residential','label'=>'Residential','status'=>'Ready for Registration','name'=>'Green Valley Plots','location'=>'Kolkata','details'=>['3 Katha','East facing','Near main road','40 ft avenues'],'price'=>'8.5 Lakh','image'=>'project-green-valley.png'],
+    ['category'=>'commercial','label'=>'Commercial','status'=>'Corner Plots Left','name'=>'City Edge Commercial','location'=>'Kolkata','details'=>['5 Katha','Corner plot','High footfall','6-lane frontage'],'price'=>'22 Lakh','image'=>'project-city-edge.png'],
+    ['category'=>'farm','label'=>'Farm Land','status'=>'Fenced & Gated','name'=>'Riverside Farm Plots','location'=>'Kolkata','details'=>['1 Acre','Fenced','Water access','Orchard plantation'],'price'=>'15 Lakh','image'=>'project-riverside-farm.png'],
+    ['category'=>'residential','label'=>'Residential','status'=>'New Launch','name'=>'Emerald Crest Residency','location'=>'Kolkata','details'=>['2.5 Katha','Park facing','Underground power & STP'],'price'=>'7.2 Lakh','image'=>'project-emerald-crest.png'],
+    ['category'=>'commercial','label'=>'Commercial','status'=>'Metro Corridor','name'=>'Highway Hub Commercial','location'=>'Kolkata','details'=>['4 Katha','Retail & showroom zone','10 min to Metro'],'price'=>'18.5 Lakh','image'=>'project-highway-hub.png'],
+    ['category'=>'farm','label'=>'Farm Land','status'=>'Managed Estate','name'=>'Orchard Grove Farmland','location'=>'Kolkata','details'=>['0.5 Acre','Drip irrigation','Solar street lighting'],'price'=>'11.5 Lakh','image'=>'project-orchard-grove.png'],
+  ];
+}
+
+function ld_projects_page_content(){
+  $base = get_template_directory_uri().'/assets/';
+  $projects = ld_projects_data();
+  $counts = ['all'=>count($projects),'residential'=>0,'commercial'=>0,'farm'=>0];
+  $cards = '';
+
+  foreach($projects as $project){
+    $counts[$project['category']]++;
+    $details = implode(' <span aria-hidden="true">&bull;</span> ',array_map('esc_html',$project['details']));
+    $image_url = esc_url($base.$project['image']);
+    $cards .= '<article class="ld-project-card" data-project-category="'.esc_attr($project['category']).'">'
+      .'<div class="ld-project-image"><img src="'.$image_url.'" alt="'.esc_attr($project['name']).'" loading="lazy" decoding="async"></div>'
+      .'<div class="ld-project-card-body">'
+      .'<div class="ld-project-meta"><span class="ld-project-category">'.esc_html($project['label']).'</span><span class="ld-project-status">'.esc_html($project['status']).'</span></div>'
+      .'<h2>'.esc_html($project['name']).'</h2>'
+      .'<div class="ld-project-location">'.esc_html($project['location']).'</div>'
+      .'<p class="ld-project-details">'.$details.'</p>'
+      .'<div class="ld-project-card-footer"><strong>From &#8377;'.esc_html($project['price']).'</strong><a href="'.esc_url(home_url('/contact-us/')).'">Book Visit <span aria-hidden="true">&rarr;</span></a></div>'
+      .'</div></article>';
+  }
+
+  return '<main class="ld-projects-page"><div class="ld-projects-wrap">'
+    .'<header class="ld-projects-heading"><h1>Our Active Projects &amp; Available Plots</h1>'
+    .'<p>Choose the plot category, size, and corridor that fits your residential, commercial, or weekend farmland goals.</p></header>'
+    .'<div class="ld-project-filters" role="group" aria-label="Filter projects">'
+    .'<button type="button" class="is-active" data-project-filter="all" aria-pressed="true">All Projects <span>('.$counts['all'].')</span></button>'
+    .'<button type="button" data-project-filter="residential" aria-pressed="false">Residential <span>('.$counts['residential'].')</span></button>'
+    .'<button type="button" data-project-filter="commercial" aria-pressed="false">Commercial <span>('.$counts['commercial'].')</span></button>'
+    .'<button type="button" data-project-filter="farm" aria-pressed="false">Farm Land <span>('.$counts['farm'].')</span></button>'
+    .'</div><div class="ld-project-grid" id="ldProjectGrid">'.$cards.'</div>'
+    .'</div></main>';
+}
+
+function ld_projects_elementor_data($page_id){
+  $base = get_template_directory_uri().'/assets/';
+  $projects = ld_projects_data();
+  $counts = ['all'=>count($projects),'residential'=>0,'commercial'=>0,'farm'=>0];
+  foreach($projects as $project) $counts[$project['category']]++;
+
+  $make_id = function($key) use($page_id){
+    return substr(md5('ld-projects-'.$page_id.'-'.$key),0,7);
+  };
+  $make_widget = function($key,$type,$settings) use($make_id){
+    return ['id'=>$make_id($key),'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[],'isInner'=>false];
+  };
+  $make_column = function($key,$size,$elements,$classes='',$is_inner=false) use($make_id){
+    $settings = ['_column_size'=>$size,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]];
+    if($classes!=='') $settings['css_classes']=$classes;
+    return ['id'=>$make_id($key),'elType'=>'column','settings'=>$settings,'elements'=>$elements,'isInner'=>$is_inner];
+  };
+
+  $filters = '<div class="ld-project-filters" role="group" aria-label="Filter projects">'
+    .'<button type="button" class="is-active" data-project-filter="all" aria-pressed="true">All Projects <span class="ld-project-filter-count">('.$counts['all'].')</span></button>'
+    .'<button type="button" data-project-filter="residential" aria-pressed="false">Residential <span class="ld-project-filter-count">('.$counts['residential'].')</span></button>'
+    .'<button type="button" data-project-filter="commercial" aria-pressed="false">Commercial <span class="ld-project-filter-count">('.$counts['commercial'].')</span></button>'
+    .'<button type="button" data-project-filter="farm" aria-pressed="false">Farm Land <span class="ld-project-filter-count">('.$counts['farm'].')</span></button>'
+    .'</div>';
+
+  $header_widgets = [
+    $make_widget('page-title','heading',[
+      'title'=>'Our Active Projects & Available Plots',
+      'header_size'=>'h1',
+      '_css_classes'=>'ld-projects-heading',
+    ]),
+    $make_widget('page-intro','text-editor',[
+      'editor'=>'Choose the plot category, size, and corridor that fits your residential, commercial, or weekend farmland goals.',
+      '_css_classes'=>'ld-projects-intro',
+    ]),
+    $make_widget('project-filters','html',[
+      'html'=>$filters,
+      '_css_classes'=>'ld-project-filters-widget',
+    ]),
+  ];
+  $sections = [[
+    'id'=>$make_id('page-shell'),
+    'elType'=>'section',
+    'settings'=>[
+      'layout'=>'full_width',
+      'gap'=>'no',
+      'css_classes'=>'ld-projects-shell',
+    ],
+    'elements'=>[$make_column('page-shell-column',100,$header_widgets)],
+    'isInner'=>false,
+  ]];
+
+  $card_columns = [];
+  foreach($projects as $index=>$project){
+    $key = 'card-'.$index;
+    $details = implode(' &bull; ',array_map('esc_html',$project['details']));
+    $card_widgets = [
+      $make_widget($key.'-image','image',[
+        'image'=>['url'=>$base.$project['image'],'id'=>''],
+        'image_size'=>'full',
+        '_css_classes'=>'ld-project-image',
+      ]),
+      $make_widget($key.'-meta','text-editor',[
+        'editor'=>'<div class="ld-project-meta"><span class="ld-project-category">'.esc_html($project['label']).'</span><span class="ld-project-status">'.esc_html($project['status']).'</span></div>',
+        '_css_classes'=>'ld-project-meta-widget',
+      ]),
+      $make_widget($key.'-title','heading',[
+        'title'=>esc_html($project['name']),
+        'header_size'=>'h2',
+        '_css_classes'=>'ld-project-name',
+      ]),
+      $make_widget($key.'-location','text-editor',[
+        'editor'=>'<div class="ld-project-location">'.esc_html($project['location']).'</div>',
+        '_css_classes'=>'ld-project-location-widget',
+      ]),
+      $make_widget($key.'-details','text-editor',[
+        'editor'=>$details,
+        '_css_classes'=>'ld-project-details',
+      ]),
+    ];
+
+    $footer = [
+      'id'=>$make_id($key.'-footer'),
+      'elType'=>'section',
+      'settings'=>['layout'=>'full_width','gap'=>'no','css_classes'=>'ld-project-card-footer'],
+      'elements'=>[
+        $make_column($key.'-price-column',50,[
+          $make_widget($key.'-price','heading',[
+            'title'=>'From ₹'.esc_html($project['price']),
+            'header_size'=>'h3',
+            '_css_classes'=>'ld-project-price',
+          ]),
+        ],'',true),
+        $make_column($key.'-button-column',50,[
+          $make_widget($key.'-button','button',[
+            'text'=>'Book Visit',
+            'link'=>['url'=>home_url('/contact-us/'),'is_external'=>'','nofollow'=>'','custom_attributes'=>''],
+            'size'=>'sm',
+            '_css_classes'=>'ld-project-button',
+          ]),
+        ],'',true),
+      ],
+      'isInner'=>true,
+    ];
+    $card_widgets[] = $footer;
+    $category = sanitize_html_class($project['category']);
+    $card_columns[] = $make_column(
+      $key.'-column',
+      33,
+      $card_widgets,
+      'ld-project-card ld-project-category-'.$category
+    );
+    $card_columns[count($card_columns)-1]['settings']['custom_attributes'] = 'data-project-category|'.$category;
+  }
+
+  $sections[] = [
+    'id'=>$make_id('project-grid'),
+    'elType'=>'section',
+    'settings'=>[
+      'layout'=>'full_width',
+      'gap'=>'no',
+      'css_classes'=>'ld-project-grid',
+    ],
+    'elements'=>$card_columns,
+    'isInner'=>false,
+  ];
+  return $sections;
+}
+
 function ld_about_page_content(){
   return '<section class="ld-glass-sec" id="about-us"><div class="ld-wrap">'
     .'<span class="ld-glass-kicker">About Shrey Properties</span>'
@@ -323,31 +745,37 @@ function ld_set_page_elementor_metadata($page_id,$content='',$section='contact')
   $section_id = substr(md5('ld-'.$section.'-section-'.$page_id),0,7);
   $column_id = substr(md5('ld-'.$section.'-column-'.$page_id),0,7);
   $widget_id = substr(md5('ld-'.$section.'-widget-'.$page_id),0,7);
-  $elementor_data = [[
-    'id'=>$section_id,
-    'elType'=>'section',
-    'settings'=>[
-      'layout'=>'full_width',
-      'gap'=>'no',
-      'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false],
-      '_element_id'=>$section,
-      'css_classes'=>'ld-'.$section.'-page-section',
-    ],
-    'elements'=>[[
-      'id'=>$column_id,
-      'elType'=>'column',
-      'settings'=>['_column_size'=>100,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]],
+  if($section==='projects'){
+    $elementor_data = ld_projects_elementor_data($page_id);
+  } elseif($section==='blogs'){
+    $elementor_data = ld_blogs_elementor_data($page_id);
+  } else {
+    $elementor_data = [[
+      'id'=>$section_id,
+      'elType'=>'section',
+      'settings'=>[
+        'layout'=>'full_width',
+        'gap'=>'no',
+        'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false],
+        '_element_id'=>$section,
+        'css_classes'=>'ld-'.$section.'-page-section',
+      ],
       'elements'=>[[
-        'id'=>$widget_id,
-        'elType'=>'widget',
-        'widgetType'=>'html',
-        'settings'=>['html'=>$content],
-        'elements'=>[],
+        'id'=>$column_id,
+        'elType'=>'column',
+        'settings'=>['_column_size'=>100,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]],
+        'elements'=>[[
+          'id'=>$widget_id,
+          'elType'=>'widget',
+          'widgetType'=>'html',
+          'settings'=>['html'=>$content],
+          'elements'=>[],
+        ]],
+        'isInner'=>false,
       ]],
       'isInner'=>false,
-    ]],
-    'isInner'=>false,
-  ]];
+    ]];
+  }
 
   update_post_meta($page_id,'_elementor_edit_mode','builder');
   update_post_meta($page_id,'_elementor_template_type','wp-page');
@@ -359,6 +787,9 @@ function ld_set_page_elementor_metadata($page_id,$content='',$section='contact')
   if(class_exists('\Elementor\Core\Files\CSS\Post')){
     \Elementor\Core\Files\CSS\Post::create($page_id)->update();
   }
+  if(class_exists('\Elementor\Plugin') && isset(\Elementor\Plugin::$instance->files_manager)){
+    \Elementor\Plugin::$instance->files_manager->clear_cache();
+  }
 }
 
 /* Create default pages on activation */
@@ -366,14 +797,19 @@ add_action('after_switch_theme',function(){
   ld_sync_home_page(false);
   ld_sync_contact_page();
   ld_sync_about_page();
+  ld_sync_projects_page();
+  ld_sync_blogs_page();
 });
 
 /* Sync Home page sections automatically when theme version or inc/sections.php changes */
 add_action('init',function(){
   $sec_file = get_template_directory().'/inc/sections.php';
   $stamp = LD_THEME_VERSION.':'.(file_exists($sec_file) ? (string) filemtime($sec_file) : '0');
-  ld_sync_contact_page();
-  ld_sync_about_page();
+  if(!(int) get_option('ld_contact_id')) ld_sync_contact_page();
+  if(!(int) get_option('ld_about_id')) ld_sync_about_page();
+  if(!(int) get_option('ld_projects_id') || get_option('ld_projects_content_version')!=='6') ld_sync_projects_page();
+  $blogs_id = (int) get_option('ld_blogs_id');
+  if(!$blogs_id || !get_post($blogs_id)) ld_sync_blogs_page();
   if(get_option('ld_sections_stamp') === $stamp) return;
   ld_sync_home_page(true);
   update_option('ld_sections_stamp',$stamp);
