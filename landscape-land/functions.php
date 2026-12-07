@@ -378,6 +378,140 @@ function ld_sync_about_page(){
   }
 }
 
+function ld_sync_gallery_page(){
+  $existing_id = (int) get_option('ld_gallery_id');
+  $existing_post = $existing_id ? get_post($existing_id) : null;
+  if(!$existing_post) $existing_post = get_page_by_path('gallery');
+  if($existing_post){
+    $gallery_id = (int) $existing_post->ID;
+    update_option('ld_gallery_id',$gallery_id);
+    $gallery_data = (string) get_post_meta($gallery_id,'_elementor_data',true);
+    $is_theme_gallery = strpos($gallery_data,'ld-gallery-shell')!==false;
+    if(get_post_meta($gallery_id,'_elementor_edit_mode',true)!=='builder'){
+      ld_set_page_elementor_metadata($gallery_id,ld_gallery_page_content(),'gallery');
+      update_option('ld_gallery_content_version','2');
+    } elseif($is_theme_gallery && get_option('ld_gallery_content_version')!=='2'){
+      ld_set_page_elementor_metadata($gallery_id,ld_gallery_page_content(),'gallery');
+      update_option('ld_gallery_content_version','2');
+    } else {
+      update_option('ld_gallery_content_version','2');
+    }
+    return;
+  }
+
+  $content = ld_gallery_page_content();
+  $id = wp_insert_post([
+    'post_title'=>'Gallery',
+    'post_name'=>'gallery',
+    'post_type'=>'page',
+    'post_status'=>'publish',
+    'post_content'=>$content,
+  ],true);
+  if(!is_wp_error($id) && $id){
+    update_option('ld_gallery_id',(int) $id);
+    ld_set_page_elementor_metadata((int) $id,$content,'gallery');
+    update_option('ld_gallery_content_version','2');
+  } elseif(is_wp_error($id)){
+    error_log($id->get_error_message());
+  }
+}
+
+function ld_gallery_page_content(){
+  return '<section class="ld-gallery-page"><div class="ld-wrap">'
+    .'<h1>Our Gallery</h1>'
+    .'<p>Explore our properties, plots, and the places we are proud to share.</p>'
+    .'<div class="ld-gallery-grid">'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-green-valley.png').'" alt="Green Valley residential plots"></figure>'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-city-edge.png').'" alt="City Edge commercial plots"></figure>'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-riverside-farm.png').'" alt="Riverside farm plots"></figure>'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-emerald-crest.png').'" alt="Emerald Crest residential plots"></figure>'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-highway-hub.png').'" alt="Highway Hub commercial plots"></figure>'
+    .'<figure><img src="'.esc_url(get_template_directory_uri().'/assets/project-orchard-grove.png').'" alt="Orchard Grove farmland"></figure>'
+    .'</div></div></section>';
+}
+
+function ld_gallery_elementor_data($page_id){
+  $base = get_template_directory_uri().'/assets/';
+  $photos = [
+    ['image'=>'project-green-valley.png','alt'=>'Green Valley residential plots'],
+    ['image'=>'project-city-edge.png','alt'=>'City Edge commercial plots'],
+    ['image'=>'project-riverside-farm.png','alt'=>'Riverside farm plots'],
+    ['image'=>'project-emerald-crest.png','alt'=>'Emerald Crest residential plots'],
+    ['image'=>'project-highway-hub.png','alt'=>'Highway Hub commercial plots'],
+    ['image'=>'project-orchard-grove.png','alt'=>'Orchard Grove farmland'],
+  ];
+  $make_id = function($key) use($page_id){
+    return substr(md5('ld-gallery-'.$page_id.'-'.$key),0,7);
+  };
+  $header_widgets = [
+    [
+      'id'=>$make_id('title'),
+      'elType'=>'widget',
+      'widgetType'=>'heading',
+      'settings'=>['title'=>'Our Gallery','header_size'=>'h1','_css_classes'=>'ld-gallery-title'],
+      'elements'=>[],
+      'isInner'=>false,
+    ],
+    [
+      'id'=>$make_id('intro'),
+      'elType'=>'widget',
+      'widgetType'=>'text-editor',
+      'settings'=>['editor'=>'Explore our properties, plots, and the places we are proud to share.','_css_classes'=>'ld-gallery-intro'],
+      'elements'=>[],
+      'isInner'=>false,
+    ],
+  ];
+  $columns = [];
+  foreach($photos as $index=>$photo){
+    $key = 'photo-'.$index;
+    $columns[] = [
+      'id'=>$make_id($key.'-column'),
+      'elType'=>'column',
+      'settings'=>[
+        '_column_size'=>33,
+        'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false],
+        'css_classes'=>'ld-gallery-item',
+      ],
+      'elements'=>[[
+        'id'=>$make_id($key.'-image'),
+        'elType'=>'widget',
+        'widgetType'=>'image',
+        'settings'=>[
+          'image'=>['url'=>$base.$photo['image'],'id'=>'','alt'=>$photo['alt']],
+          'image_size'=>'full',
+          '_css_classes'=>'ld-gallery-image',
+        ],
+        'elements'=>[],
+        'isInner'=>false,
+      ]],
+      'isInner'=>false,
+    ];
+  }
+
+  return [
+    [
+      'id'=>$make_id('header-section'),
+      'elType'=>'section',
+      'settings'=>['layout'=>'full_width','gap'=>'no','css_classes'=>'ld-gallery-shell'],
+      'elements'=>[[
+        'id'=>$make_id('header-column'),
+        'elType'=>'column',
+        'settings'=>['_column_size'=>100,'padding'=>['unit'=>'px','top'=>'0','right'=>'0','bottom'=>'0','left'=>'0','isLinked'=>false]],
+        'elements'=>$header_widgets,
+        'isInner'=>false,
+      ]],
+      'isInner'=>false,
+    ],
+    [
+      'id'=>$make_id('grid-section'),
+      'elType'=>'section',
+      'settings'=>['layout'=>'full_width','gap'=>'no','css_classes'=>'ld-gallery-grid-section'],
+      'elements'=>$columns,
+      'isInner'=>false,
+    ],
+  ];
+}
+
 /* Create the default Our Projects page without overwriting an existing page */
 function ld_sync_projects_page(){
   $existing_id = (int) get_option('ld_projects_id');
@@ -747,6 +881,8 @@ function ld_set_page_elementor_metadata($page_id,$content='',$section='contact')
   $widget_id = substr(md5('ld-'.$section.'-widget-'.$page_id),0,7);
   if($section==='projects'){
     $elementor_data = ld_projects_elementor_data($page_id);
+  } elseif($section==='gallery'){
+    $elementor_data = ld_gallery_elementor_data($page_id);
   } elseif($section==='blogs'){
     $elementor_data = ld_blogs_elementor_data($page_id);
   } else {
@@ -797,6 +933,7 @@ add_action('after_switch_theme',function(){
   ld_sync_home_page(false);
   ld_sync_contact_page();
   ld_sync_about_page();
+  ld_sync_gallery_page();
   ld_sync_projects_page();
   ld_sync_blogs_page();
 });
@@ -807,6 +944,8 @@ add_action('init',function(){
   $stamp = LD_THEME_VERSION.':'.(file_exists($sec_file) ? (string) filemtime($sec_file) : '0');
   if(!(int) get_option('ld_contact_id')) ld_sync_contact_page();
   if(!(int) get_option('ld_about_id')) ld_sync_about_page();
+  $gallery_id = (int) get_option('ld_gallery_id');
+  if(!$gallery_id || !get_post($gallery_id) || get_option('ld_gallery_content_version')!=='2') ld_sync_gallery_page();
   if(!(int) get_option('ld_projects_id') || get_option('ld_projects_content_version')!=='6') ld_sync_projects_page();
   $blogs_id = (int) get_option('ld_blogs_id');
   if(!$blogs_id || !get_post($blogs_id)) ld_sync_blogs_page();

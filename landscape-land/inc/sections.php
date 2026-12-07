@@ -77,7 +77,7 @@ return [
 
 'amenities' => '<section class="ld-glass-sec" id="amenities"><div class="ld-wrap">
 <span class="ld-glass-kicker">Infrastructure &amp; Connectivity</span>
-<h2>Planned Living with Modern Amenities</h2>
+<h2>Complete Modern Facilities on Every Plot</h2>
 <p class="ld-sub">Every enclave is engineered with ready-to-use civic infrastructure and seamless city connectivity.</p>
 <div class="ld-grid-3">
 <div class="ld-glass-card"><div class="ld-gc-top"><div class="ld-gc-ico">&#128739;&#65039;</div><span class="ld-gc-tag">5 Min Drive</span></div><h3>Express Highway Access</h3><p>Direct frontage near the 6-lane arterial corridor connecting downtown and airport hubs.</p></div>
