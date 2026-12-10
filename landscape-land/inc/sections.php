@@ -9,7 +9,7 @@ function ld_hero_parts(){
     .'<a class="ld-btn" href="#plots">Explore Plots &rarr;</a>'
     .'<a class="ld-btn glass" href="#contact">Book Free Site Visit</a>'
     .'</div>'
-    .'<div class="ld-trust"><span>&#10003; Zero Brokerage</span><span>&#10003; 100% Clear Title</span><span>&#10003; Bank Loan Ready</span></div>';
+    .'<div class="ld-trust"><span>&#10003; Zero Brokerage</span><span>&#10003; 100% Clear Title</span><span>&#10003; Multiple Plot Options</span></div>';
 
   $stats = '<div class="ld-wrap"><div class="ld-stats">'
     .'<div class="ld-stat"><b>250+</b><span>Approved Plots Sold</span></div>'
