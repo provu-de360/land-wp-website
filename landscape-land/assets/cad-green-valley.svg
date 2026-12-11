@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="280" viewBox="0 0 640 280">
+  <defs>
+    <pattern id="lawnGV" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#4aa168" opacity="0.6"/>
+      <circle cx="5.5" cy="5.5" r="0.9" fill="#1f5e3b" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="280" fill="#ffffff"/>
+
+  <!-- Top Main Highway & Frontage -->
+  <path d="M12 10 L628 24 L628 45 L12 31 Z" fill="#2c3238"/>
+  <path d="M12 20.5 L628 34.5" stroke="#f6e27a" stroke-width="1.5" stroke-dasharray="14 10"/>
+  <path d="M12 31 L628 45 L628 60 L12 46 Z" fill="#6b737b"/>
+  <path d="M12 38.5 L628 52.5" stroke="#eef2f6" stroke-width="0.9" stroke-dasharray="6 5"/>
+  <text x="320" y="27" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.6" transform="rotate(1.3 320 27)">24M MAIN ARTERIAL HIGHWAY CORRIDOR</text>
+
+  <!-- Vertical Internal Roads -->
+  <path d="M24 46 L48 47 L78 260 L54 260 Z" fill="#5e666e"/>
+  <path d="M36 47 L66 259" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4" opacity="0.75"/>
+  <text x="48" y="156" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="7.2" font-weight="700" transform="rotate(-98 48 156)">12M ROAD</text>
+
+  <rect x="210" y="54" width="22" height="174" fill="#5e666e"/>
+  <rect x="304" y="56" width="24" height="172" fill="#5e666e"/>
+  <rect x="424" y="58" width="20" height="164" fill="#5e666e"/>
+  <rect x="536" y="60" width="18" height="162" fill="#5e666e"/>
+  <line x1="221" y1="58" x2="221" y2="224" stroke="#fff" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.75"/>
+  <line x1="316" y1="60" x2="316" y2="224" stroke="#fff" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.75"/>
+  <line x1="434" y1="62" x2="434" y2="218" stroke="#fff" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.75"/>
+  <text x="316" y="142" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="7.2" font-weight="700" transform="rotate(-90 316 142)">12M CENTRAL ROAD</text>
+  <text x="221" y="142" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="6.8" font-weight="700" transform="rotate(-90 221 142)">9M ROAD</text>
+
+  <!-- Horizontal 9M Roads -->
+  <rect x="60" y="92" width="150" height="14" fill="#5e666e"/>
+  <rect x="66" y="138" width="144" height="14" fill="#5e666e"/>
+  <rect x="72" y="184" width="138" height="14" fill="#5e666e"/>
+  <rect x="76" y="218" width="478" height="16" fill="#5e666e"/>
+  <text x="134" y="101.5" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="6.4" font-weight="700">--- 9M ROAD ---</text>
+  <text x="138" y="147.5" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="6.4" font-weight="700">--- 9M ROAD ---</text>
+  <text x="142" y="193.5" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="6.4" font-weight="700">--- 9M ROAD ---</text>
+
+  <!-- Top Green Park & Upper Plots -->
+  <rect x="52" y="50" width="76" height="36" fill="#eef9f0" stroke="#2f7d4f" stroke-width="1"/>
+  <rect x="54" y="52" width="72" height="32" fill="url(#lawnGV)"/>
+
+  <g stroke="#d9a441" stroke-width="0.85">
+    <rect x="134" y="52" width="22" height="17" fill="#777fd6"/><rect x="156" y="52.5" width="22" height="17" fill="#777fd6"/>
+    <rect x="178" y="53" width="22" height="17" fill="#d875c4"/><rect x="200" y="53.5" width="22" height="17" fill="#777fd6"/>
+    <rect x="134" y="69" width="22" height="17" fill="#d875c4"/><rect x="156" y="69.5" width="22" height="17" fill="#f5de6b"/>
+    <rect x="178" y="70" width="22" height="17" fill="#d875c4"/><rect x="200" y="70.5" width="22" height="17" fill="#777fd6"/>
+    <!-- Top Right Strip -->
+    <rect x="332" y="56" width="24" height="16" fill="#777fd6"/><rect x="356" y="56.5" width="24" height="16" fill="#777fd6"/>
+    <rect x="380" y="57" width="24" height="16" fill="#777fd6"/><rect x="404" y="57.5" width="24" height="16" fill="#777fd6"/>
+    <rect x="428" y="58" width="24" height="16" fill="#777fd6"/><rect x="452" y="58.5" width="24" height="16" fill="#777fd6"/>
+    <rect x="476" y="59" width="24" height="16" fill="#777fd6"/><rect x="500" y="59.5" width="24" height="16" fill="#777fd6"/>
+    <rect x="524" y="60" width="28" height="20" fill="#777fd6"/>
+    <rect x="332" y="72" width="24" height="16" fill="#d875c4"/><rect x="356" y="72.5" width="24" height="16" fill="#d875c4"/>
+    <rect x="380" y="73" width="24" height="16" fill="#d875c4"/><rect x="404" y="73.5" width="24" height="16" fill="#d875c4"/>
+    <rect x="428" y="74" width="24" height="16" fill="#d875c4"/><rect x="452" y="74.5" width="24" height="16" fill="#d875c4"/>
+    <rect x="476" y="75" width="24" height="16" fill="#d875c4"/><rect x="500" y="75.5" width="24" height="16" fill="#d875c4"/>
+  </g>
+
+  <!-- Left Residential Plot Rows -->
+  <g stroke="#c9932f" stroke-width="0.85">
+    <rect x="60" y="108" width="23" height="14" fill="#777fd6"/><rect x="83" y="108" width="23" height="14" fill="#f5de6b"/>
+    <rect x="106" y="108" width="23" height="14" fill="#f5de6b"/><rect x="129" y="108" width="23" height="14" fill="#f5de6b"/>
+    <rect x="152" y="108" width="23" height="14" fill="#f5de6b"/><rect x="175" y="108" width="33" height="14" fill="#777fd6"/>
+    <rect x="60" y="122" width="23" height="14" fill="#777fd6"/><rect x="83" y="122" width="23" height="14" fill="#d875c4"/>
+    <rect x="106" y="122" width="23" height="14" fill="#d875c4"/><rect x="129" y="122" width="23" height="14" fill="#d875c4"/>
+    <rect x="152" y="122" width="23" height="14" fill="#d875c4"/><rect x="175" y="122" width="33" height="14" fill="#777fd6"/>
+
+    <rect x="66" y="154" width="22" height="14" fill="#777fd6"/><rect x="88" y="154" width="22" height="14" fill="#d875c4"/>
+    <rect x="110" y="154" width="22" height="14" fill="#d875c4"/><rect x="132" y="154" width="22" height="14" fill="#d875c4"/>
+    <rect x="154" y="154" width="22" height="14" fill="#d875c4"/><rect x="176" y="154" width="32" height="14" fill="#d875c4"/>
+    <rect x="66" y="168" width="22" height="14" fill="#777fd6"/><rect x="88" y="168" width="22" height="14" fill="#d875c4"/>
+    <rect x="110" y="168" width="22" height="14" fill="#d875c4"/><rect x="132" y="168" width="22" height="14" fill="#d875c4"/>
+    <rect x="154" y="168" width="22" height="14" fill="#d875c4"/><rect x="176" y="168" width="32" height="14" fill="#d875c4"/>
+
+    <rect x="72" y="200" width="22" height="15" fill="#777fd6"/><rect x="94" y="200" width="22" height="15" fill="#f3a668"/>
+    <rect x="116" y="200" width="22" height="15" fill="#f3a668"/><rect x="138" y="200" width="22" height="15" fill="#f3a668"/>
+    <rect x="160" y="200" width="22" height="15" fill="#f3a668"/><rect x="182" y="200" width="26" height="15" fill="#777fd6"/>
+  </g>
+
+  <!-- Center & Right Vertical Plot Blocks -->
+  <g stroke="#c9932f" stroke-width="0.85">
+    <!-- Block 1 -->
+    <rect x="234" y="96" width="34" height="15" fill="#777fd6"/><rect x="268" y="96" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="111" width="34" height="15" fill="#d875c4"/><rect x="268" y="111" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="126" width="34" height="15" fill="#d875c4"/><rect x="268" y="126" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="141" width="34" height="15" fill="#d875c4"/><rect x="268" y="141" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="156" width="34" height="15" fill="#d875c4"/><rect x="268" y="156" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="171" width="34" height="15" fill="#d875c4"/><rect x="268" y="171" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="186" width="34" height="15" fill="#d875c4"/><rect x="268" y="186" width="34" height="15" fill="#d875c4"/>
+    <rect x="234" y="201" width="34" height="15" fill="#d875c4"/><rect x="268" y="201" width="34" height="15" fill="#777fd6"/>
+    <!-- Block 2 -->
+    <rect x="332" y="96" width="44" height="15" fill="#d875c4"/><rect x="376" y="96" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="111" width="44" height="15" fill="#d875c4"/><rect x="376" y="111" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="126" width="44" height="15" fill="#d875c4"/><rect x="376" y="126" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="141" width="44" height="15" fill="#d875c4"/><rect x="376" y="141" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="156" width="44" height="15" fill="#d875c4"/><rect x="376" y="156" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="171" width="44" height="15" fill="#d875c4"/><rect x="376" y="171" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="186" width="44" height="15" fill="#d875c4"/><rect x="376" y="186" width="44" height="15" fill="#d875c4"/>
+    <rect x="332" y="201" width="44" height="15" fill="#777fd6"/><rect x="376" y="201" width="44" height="15" fill="#777fd6"/>
+    <!-- Block 3 -->
+    <rect x="448" y="96" width="42" height="15" fill="#d875c4"/><rect x="490" y="96" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="111" width="42" height="15" fill="#d875c4"/><rect x="490" y="111" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="126" width="42" height="15" fill="#d875c4"/><rect x="490" y="126" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="141" width="42" height="15" fill="#f3983e"/><rect x="490" y="141" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="156" width="42" height="15" fill="#f3983e"/><rect x="490" y="156" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="171" width="42" height="15" fill="#777fd6"/><rect x="490" y="171" width="42" height="15" fill="#777fd6"/>
+    <rect x="448" y="186" width="42" height="15" fill="#f5de6b"/><rect x="490" y="186" width="42" height="15" fill="#f5de6b"/>
+    <rect x="448" y="201" width="42" height="15" fill="#777fd6"/><rect x="490" y="201" width="42" height="15" fill="#777fd6"/>
+    <!-- Far Right Strip -->
+    <rect x="558" y="64" width="60" height="24" fill="#6bc248" stroke="#1f5e3b"/>
+    <rect x="558" y="96" width="60" height="24" fill="#d875c4"/>
+    <rect x="558" y="120" width="60" height="24" fill="#777fd6"/>
+    <rect x="558" y="144" width="60" height="24" fill="#f5de6b"/>
+    <rect x="558" y="168" width="60" height="24" fill="#f3983e"/>
+    <rect x="558" y="192" width="60" height="24" fill="#777fd6"/>
+  </g>
+
+  <!-- Plot Numbers -->
+  <g fill="#1b2330" font-family="Arial, sans-serif" font-size="7" font-weight="700" text-anchor="middle">
+    <text x="71" y="118">83</text><text x="94" y="118">84</text><text x="117" y="118">85</text><text x="140" y="118">86</text><text x="163" y="118">87</text><text x="191" y="118">89</text>
+    <text x="71" y="132">82</text><text x="94" y="132">81</text><text x="117" y="132">80</text><text x="140" y="132">79</text><text x="163" y="132">78</text><text x="191" y="132">76</text>
+    <text x="251" y="106">8</text><text x="285" y="106">11</text><text x="251" y="151">14</text><text x="285" y="151">17</text><text x="251" y="211">21</text><text x="285" y="211">24</text>
+    <text x="354" y="106">45</text><text x="398" y="106">55</text><text x="354" y="151">41</text><text x="398" y="151">59</text><text x="354" y="211">32</text><text x="398" y="211">68</text>
+    <text x="469" y="106">114</text><text x="511" y="106">115</text><text x="469" y="151">107</text><text x="511" y="151">120</text><text x="469" y="211">97</text><text x="511" y="211">98</text>
+    <text x="588" y="79" fill="#0f2a1b">GARDEN</text><text x="588" y="111">E1</text><text x="588" y="135">E2</text><text x="588" y="159">E3</text><text x="588" y="183">E4</text><text x="588" y="207">E5</text>
+  </g>
+
+  <!-- Bottom Parks & Clubhouse Zone -->
+  <path d="M84 238 L174 238 L174 256 L88 256 Z" fill="#fce8dc" stroke="#c86aa2" stroke-width="0.9"/>
+  <path d="M180 238 L244 238 L244 256 L180 256 Z" fill="#6bc248" stroke="#1f5e3b" stroke-width="0.9"/>
+  <path d="M250 238 L374 238 L374 256 L250 256 Z" fill="#fce8dc" stroke="#c86aa2" stroke-width="0.9"/>
+  <path d="M380 238 L618 238 L618 256 L380 256 Z" fill="#6bc248" stroke="#1f5e3b" stroke-width="0.9"/>
+  <text x="499" y="250" text-anchor="middle" fill="#0f2a1b" font-family="Arial, sans-serif" font-size="7.5" font-weight="700">CENTRAL BOTANICAL PARK &amp; CLUBHOUSE</text>
+
+  <!-- Survey Boundary Magenta -->
+  <path d="M40 48 L624 62 L624 258 L78 260 Z" fill="none" stroke="#c43da8" stroke-width="1.2" stroke-dasharray="6 3 1.5 3"/>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="12" y="262" width="616" height="15" rx="3" fill="#f3f5f8"/>
+  <text x="20" y="272.5" fill="#1b2330" font-family="Arial, sans-serif" font-size="7.5" font-weight="700">GREEN VALLEY PLOTS • CAD MASTER LAYOUT</text>
+  <rect x="296" y="266" width="7" height="7" fill="#d875c4"/><text x="307" y="272.5" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Residential</text>
+  <rect x="364" y="266" width="7" height="7" fill="#777fd6"/><text x="375" y="272.5" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Corner</text>
+  <rect x="416" y="266" width="7" height="7" fill="#f5de6b"/><text x="427" y="272.5" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Prime</text>
+  <rect x="466" y="266" width="7" height="7" fill="#6bc248"/><text x="477" y="272.5" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Park</text>
+  <text x="618" y="272.5" text-anchor="end" fill="#1f5e3b" font-family="Arial, sans-serif" font-size="7.5" font-weight="700">NORTH ↑ • CLICK TO ZOOM</text>
+</svg>

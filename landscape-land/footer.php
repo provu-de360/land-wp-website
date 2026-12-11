@@ -202,6 +202,206 @@
     });
   }
 
+  document.querySelectorAll('.ld-videos-sec').forEach(function(section){
+    var track=section.querySelector('.ld-videos-inner > .elementor-container, .ld-videos-track');
+    var controls=section.querySelector('.ld-vid-controls');
+    if(!track||!controls)return;
+    var prev=controls.querySelector('.ld-vid-arrow.prev');
+    var next=controls.querySelector('.ld-vid-arrow.next');
+    var dotsWrap=controls.querySelector('.ld-vid-dots');
+    var scrollTick=false;
+
+    function getCards(){
+      return Array.prototype.slice.call(track.children).filter(function(el){
+        return el.classList&&el.classList.contains('ld-video-card');
+      });
+    }
+
+    function getStep(){
+      var cards=getCards();
+      if(!cards.length)return track.clientWidth;
+      if(cards.length>1){
+        var delta=cards[1].offsetLeft-cards[0].offsetLeft;
+        if(delta>20)return delta;
+      }
+      return cards[0].getBoundingClientRect().width;
+    }
+
+    function syncVideoControls(){
+      scrollTick=false;
+      var cards=getCards();
+      var maxScroll=Math.max(0,track.scrollWidth-track.clientWidth);
+      var needsNav=cards.length>1&&maxScroll>8;
+      controls.hidden=!needsNav;
+      controls.classList.toggle('is-static',!needsNav);
+      if(!needsNav)return;
+
+      var step=Math.max(1,getStep());
+      var stopCount=Math.max(2,Math.round(maxScroll/step)+1);
+      if(stopCount>cards.length)stopCount=cards.length;
+      var active=Math.min(stopCount-1,Math.max(0,Math.round(track.scrollLeft/step)));
+      if(maxScroll-track.scrollLeft<=8)active=stopCount-1;
+
+      if(prev)prev.disabled=track.scrollLeft<=6;
+      if(next)next.disabled=maxScroll-track.scrollLeft<=8;
+
+      if(dotsWrap){
+        if(dotsWrap.children.length!==stopCount){
+          dotsWrap.innerHTML='';
+          for(var idx=0;idx<stopCount;idx++){
+            (function(targetIdx){
+              var dot=document.createElement('button');
+              dot.type='button';
+              dot.className='ld-vid-dot';
+              dot.setAttribute('aria-label','Go to video slide '+(targetIdx+1));
+              dot.addEventListener('click',function(){
+                pausePlayingVideos();
+                var targetLeft=Math.min(Math.max(0,track.scrollWidth-track.clientWidth),targetIdx*getStep());
+                track.scrollTo({left:targetLeft,behavior:'smooth'});
+              });
+              dotsWrap.appendChild(dot);
+            })(idx);
+          }
+        }
+        Array.prototype.forEach.call(dotsWrap.children,function(dot,idx){
+          dot.classList.toggle('is-active',idx===active);
+          dot.setAttribute('aria-pressed',idx===active?'true':'false');
+        });
+      }
+    }
+
+    function pausePlayingVideos(){
+      section.querySelectorAll('video').forEach(function(video){
+        try{video.pause();}catch(e){}
+      });
+    }
+
+    if(!document.body.classList.contains('elementor-editor-active')){
+      var cadModal=document.getElementById('ldCadModal');
+      if(!cadModal){
+        cadModal=document.createElement('div');
+        cadModal.id='ldCadModal';
+        cadModal.className='ld-cad-modal';
+        cadModal.hidden=true;
+        cadModal.setAttribute('role','dialog');
+        cadModal.setAttribute('aria-modal','true');
+        cadModal.setAttribute('aria-label','CAD Plot Layout Preview');
+        cadModal.innerHTML='<div class="ld-cad-modal-box"><button type="button" class="ld-cad-modal-close" aria-label="Close preview">&times;</button><img src="" alt="CAD Plot Layout Map"></div>';
+        document.body.appendChild(cadModal);
+        var closeBtn=cadModal.querySelector('.ld-cad-modal-close');
+        function closeCadModal(){cadModal.hidden=true;}
+        if(closeBtn)closeBtn.addEventListener('click',closeCadModal);
+        cadModal.addEventListener('click',function(ev){if(ev.target===cadModal)closeCadModal();});
+        document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!cadModal.hidden)closeCadModal();});
+      }
+
+      getCards().forEach(function(card){
+        var container=card.querySelector('.elementor-widget-wrap')||card;
+        var player=card.querySelector('.ld-video-player');
+        var cadBox=card.querySelector('.ld-video-cad');
+        var foot=card.querySelector('.ld-video-foot-widget')||card.querySelector('.ld-video-foot');
+        if(!player||!cadBox||card.querySelector('.ld-vid-gallery-bar'))return;
+
+        var cadImg=cadBox.querySelector('img');
+        var videoPoster='';
+        var vidOverlayImg=player.querySelector('.elementor-custom-embed-image-overlay img');
+        var vidOverlay=player.querySelector('.elementor-custom-embed-image-overlay');
+        if(vidOverlayImg&&vidOverlayImg.getAttribute('src')){
+          videoPoster=vidOverlayImg.getAttribute('src');
+        } else if(vidOverlay&&vidOverlay.style&&vidOverlay.style.backgroundImage){
+          videoPoster=vidOverlay.style.backgroundImage.replace(/^url\(["']?/,'').replace(/["']?\)$/,'');
+        }
+        if(!videoPoster){
+          var ds=player.getAttribute('data-settings');
+          if(ds){
+            try{var parsed=JSON.parse(ds);if(parsed&&parsed.image_overlay&&parsed.image_overlay.url)videoPoster=parsed.image_overlay.url;}catch(e){}
+          }
+        }
+        if(!videoPoster){
+          var vidEl=player.querySelector('video');
+          if(vidEl&&vidEl.getAttribute('poster'))videoPoster=vidEl.getAttribute('poster');
+        }
+        var cadSrc=cadImg&&cadImg.getAttribute('src')?cadImg.getAttribute('src'):'';
+        if(!cadSrc)return;
+
+        var zoomBtn=document.createElement('button');
+        zoomBtn.type='button';
+        zoomBtn.className='ld-video-cad-zoom';
+        zoomBtn.textContent='\u2922 Full Zoom';
+        zoomBtn.addEventListener('click',function(ev){
+          ev.stopPropagation();
+          var modalImg=cadModal.querySelector('img');
+          if(modalImg){modalImg.src=cadSrc;modalImg.alt=cadImg.getAttribute('alt')||'CAD Plot Layout Map';}
+          cadModal.hidden=false;
+        });
+        cadBox.appendChild(zoomBtn);
+
+        var bar=document.createElement('div');
+        bar.className='ld-vid-gallery-bar';
+        bar.setAttribute('role','tablist');
+        bar.setAttribute('aria-label','Switch between walkthrough video and CAD layout map');
+
+        var vidBtn=document.createElement('button');
+        vidBtn.type='button';
+        vidBtn.className='ld-vid-thumb is-active';
+        vidBtn.setAttribute('data-media','video');
+        vidBtn.setAttribute('aria-pressed','true');
+        vidBtn.innerHTML='<span class="ld-vid-thumb-media">'+(videoPoster?'<img src="'+videoPoster+'" alt="Walkthrough video preview">':'')+'<span class="ld-vid-thumb-play" aria-hidden="true">&#9654;</span></span><span class="ld-vid-thumb-lbl"><span>Video Tour</span><span class="ld-vid-thumb-badge">Main</span></span>';
+
+        var cadBtn=document.createElement('button');
+        cadBtn.type='button';
+        cadBtn.className='ld-vid-thumb';
+        cadBtn.setAttribute('data-media','cad');
+        cadBtn.setAttribute('aria-pressed','false');
+        cadBtn.innerHTML='<span class="ld-vid-thumb-media"><img src="'+cadSrc+'" alt="CAD Plot Layout thumbnail"></span><span class="ld-vid-thumb-lbl"><span>CAD Plot Map</span><span class="ld-vid-thumb-badge">View</span></span>';
+
+        function setMediaMode(mode){
+          var showCad=mode==='cad';
+          if(showCad){
+            card.querySelectorAll('video').forEach(function(v){try{v.pause();}catch(e){}});
+          }
+          card.classList.toggle('is-cad-active',showCad);
+          vidBtn.classList.toggle('is-active',!showCad);
+          vidBtn.setAttribute('aria-pressed',showCad?'false':'true');
+          cadBtn.classList.toggle('is-active',showCad);
+          cadBtn.setAttribute('aria-pressed',showCad?'true':'false');
+        }
+
+        vidBtn.addEventListener('click',function(){setMediaMode('video');});
+        cadBtn.addEventListener('click',function(){setMediaMode('cad');});
+
+        bar.appendChild(vidBtn);
+        bar.appendChild(cadBtn);
+        if(foot&&foot.parentNode===container){
+          container.insertBefore(bar,foot);
+        } else {
+          container.appendChild(bar);
+        }
+      });
+    }
+
+    if(prev){
+      prev.addEventListener('click',function(){
+        pausePlayingVideos();
+        track.scrollBy({left:-getStep(),behavior:'smooth'});
+      });
+    }
+    if(next){
+      next.addEventListener('click',function(){
+        pausePlayingVideos();
+        track.scrollBy({left:getStep(),behavior:'smooth'});
+      });
+    }
+    track.addEventListener('scroll',function(){
+      if(!scrollTick){
+        scrollTick=true;
+        requestAnimationFrame(syncVideoControls);
+      }
+    },{passive:true});
+    window.addEventListener('resize',syncVideoControls,{passive:true});
+    syncVideoControls();
+  });
+
   update();
 })();
 </script>

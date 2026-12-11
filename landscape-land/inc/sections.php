@@ -49,14 +49,72 @@ function ld_plots_parts(){
   ];
 }
 
+function ld_videos_parts(){
+  $base = get_template_directory_uri().'/assets/';
+  $contact_url = esc_url(home_url('/contact-us/'));
+  return [
+    'kicker' => 'Project Video Tours',
+    'heading' => 'Explore Our Projects in Motion',
+    'sub' => 'Browse walkthrough videos across our residential, commercial, and farmland enclaves before booking your visit.',
+    'head' => '<div class="ld-wrap"><span class="ld-glass-kicker">Project Video Tours</span><h2>Explore Our Projects in Motion</h2><p class="ld-sub">Browse walkthrough videos across our residential, commercial, and farmland enclaves before booking your visit.</p></div>',
+    'cards' => [
+      [
+        'tag' => 'Residential',
+        'badge' => 'Site Walkthrough',
+        'name' => 'Green Valley Plots',
+        'title' => '40 ft Paved Avenues &amp; East-Facing Enclave Walkthrough',
+        'location' => 'Kolkata &bull; 3 Katha Plots',
+        'layout_map_url' => esc_url($base.'cad-green-valley.svg'),
+        'poster_url' => esc_url($base.'project-green-valley.png'),
+        'video_url' => esc_url($base.'project-preview.mp4'),
+        'cta_url' => $contact_url,
+      ],
+      [
+        'tag' => 'Commercial',
+        'badge' => 'Corridor Preview',
+        'name' => 'City Edge Commercial',
+        'title' => '6-Lane Arterial Frontage &amp; Corner Showroom Zone Tour',
+        'location' => 'Kolkata &bull; 5 Katha Corner',
+        'layout_map_url' => esc_url($base.'cad-city-edge.svg'),
+        'poster_url' => esc_url($base.'project-city-edge.png'),
+        'video_url' => esc_url($base.'project-preview.mp4'),
+        'cta_url' => $contact_url,
+      ],
+      [
+        'tag' => 'Farm Land',
+        'badge' => 'Aerial Estate Tour',
+        'name' => 'Riverside Farm Plots',
+        'title' => 'Gated Orchard Boundary, Water Access &amp; Weekend Plots',
+        'location' => 'Kolkata &bull; 1 Acre Estate',
+        'layout_map_url' => esc_url($base.'cad-riverside-farm.svg'),
+        'poster_url' => esc_url($base.'project-riverside-farm.png'),
+        'video_url' => esc_url($base.'project-preview.mp4'),
+        'cta_url' => $contact_url,
+      ],
+    ],
+  ];
+}
+
 function ld_sections(){
 $action = esc_url(admin_url('admin-post.php'));
 $ok = (isset($_GET['sent'])) ? '<div class="ld-ok">Thank you! We will call you shortly.</div>' : '';
 $hero = ld_hero_parts();
 $plots = ld_plots_parts();
+$videos = ld_videos_parts();
 $plot_cards = '';
 foreach($plots['cards'] as $card){
   $plot_cards .= '<div class="ld-card ld-plot-glass"><div class="ld-plot-img"><img src="'.$card['image_url'].'" alt="'.esc_attr($card['alt']).'"></div>'.$card['body'].'</div>';
+}
+$video_cards = '';
+foreach($videos['cards'] as $card){
+  $video_cards .= '<article class="ld-glass-card ld-video-card">'
+    .'<div class="ld-video-player ld-video-fallback"><video controls playsinline preload="metadata" poster="'.$card['poster_url'].'"><source src="'.$card['video_url'].'" type="video/mp4"></video></div>'
+    .'<div class="ld-video-top"><span class="ld-gc-tag">'.$card['tag'].'</span><span class="ld-video-dur">'.$card['badge'].'</span></div>'
+    .'<div class="ld-video-name"><h3>'.$card['name'].'</h3></div>'
+    .'<div class="ld-video-title"><p>'.$card['title'].'</p></div>'
+    .'<div class="ld-video-cad"><img src="'.$card['layout_map_url'].'" alt="'.esc_attr($card['name']).' CAD Plot Layout Map"></div>'
+    .'<div class="ld-video-foot"><span class="ld-video-loc">'.$card['location'].'</span><a class="ld-video-cta" href="'.$card['cta_url'].'">Book Site Visit &rarr;</a></div>'
+    .'</article>';
 }
 
 return [
@@ -96,6 +154,11 @@ return [
 <div class="ld-feat"><div class="ld-ico">&#128176;</div><h3>Easy Payment</h3><p>Flexible EMI and bank loan assistance.</p></div>
 <div class="ld-feat"><div class="ld-ico">&#128200;</div><h3>High Appreciation</h3><p>Located in a rapidly developing area.</p></div>
 </div></div></section>',
+
+'videos' => '<section class="ld-glass-sec ld-videos-sec" id="videos">'.$videos['head'].'<div class="ld-wrap ld-videos-stage">'
+  .'<div class="ld-videos-inner"><div class="ld-videos-track">'.$video_cards.'</div></div>'
+  .'<div class="ld-vid-controls is-static" hidden><button class="ld-vid-arrow prev" type="button" aria-label="Previous project videos">&#8249;</button><div class="ld-vid-dots" role="tablist" aria-label="Project video slides"></div><button class="ld-vid-arrow next" type="button" aria-label="Next project videos">&#8250;</button></div>'
+  .'</div></section>',
 
 'process' => '<section class="ld-mesh-sec" id="process"><div class="ld-wrap">
 <h2>Own Your Plot in 4 Simple Steps</h2>

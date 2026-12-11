@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="280" viewBox="0 0 640 280">
+  <rect width="640" height="280" fill="#ffffff"/>
+
+  <!-- 6-Lane Arterial Highway along Bottom -->
+  <path d="M12 204 L628 194 L628 232 L12 242 Z" fill="#2c3238"/>
+  <path d="M12 223 L628 213" stroke="#f6e27a" stroke-width="1.7" stroke-dasharray="14 10"/>
+  <path d="M12 186 L628 176 L628 194 L12 204 Z" fill="#6b737b"/>
+  <text x="320" y="220" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.6" transform="rotate(-0.9 320 220)">6-LANE ARTERIAL EXPRESSWAY FRONTAGE</text>
+
+  <!-- Vertical & Horizontal Commercial Drives -->
+  <rect x="34" y="18" width="24" height="168" fill="#5e666e"/>
+  <rect x="292" y="18" width="30" height="160" fill="#5e666e"/>
+  <rect x="580" y="18" width="22" height="156" fill="#5e666e"/>
+  <rect x="34" y="88" width="568" height="18" fill="#5e666e"/>
+  <line x1="307" y1="22" x2="307" y2="174" stroke="#fff" stroke-width="1" stroke-dasharray="5 4" opacity="0.75"/>
+  <text x="307" y="102" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="7.2" font-weight="700" transform="rotate(-90 307 102)">15M PLAZA DRIVE</text>
+  <text x="172" y="99.5" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="7" font-weight="700">--- 12M SERVICE CORRIDOR ---</text>
+  <text x="444" y="99.5" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="7" font-weight="700">--- 12M SERVICE CORRIDOR ---</text>
+
+  <!-- Showroom Frontage Plots Bottom -->
+  <g stroke="#b87e1e" stroke-width="1">
+    <rect x="64" y="110" width="56" height="68" fill="#f3983e"/><rect x="120" y="110" width="56" height="68" fill="#f5de6b"/>
+    <rect x="176" y="110" width="56" height="68" fill="#f3983e"/><rect x="232" y="110" width="54" height="68" fill="#777fd6"/>
+    <rect x="328" y="110" width="58" height="68" fill="#777fd6"/><rect x="386" y="110" width="58" height="68" fill="#f3983e"/>
+    <rect x="444" y="110" width="66" height="68" fill="#f5de6b"/><rect x="510" y="110" width="64" height="68" fill="#f3983e"/>
+  </g>
+  <!-- Upper Retail & Office Plots -->
+  <g stroke="#b87e1e" stroke-width="0.9">
+    <rect x="64" y="24" width="56" height="58" fill="#d875c4"/><rect x="120" y="24" width="56" height="58" fill="#d875c4"/>
+    <rect x="176" y="24" width="56" height="58" fill="#777fd6"/><rect x="232" y="24" width="54" height="58" fill="#777fd6"/>
+    <rect x="328" y="24" width="58" height="58" fill="#777fd6"/><rect x="386" y="24" width="58" height="58" fill="#d875c4"/>
+    <rect x="444" y="24" width="66" height="58" fill="#d875c4"/><rect x="510" y="24" width="64" height="58" fill="#6bc248" stroke="#1f5e3b"/>
+  </g>
+  <ellipse cx="542" cy="53" rx="22" ry="18" fill="#eef9f0" stroke="#184a2d" stroke-width="1.5"/>
+  <text x="542" y="55" text-anchor="middle" fill="#184a2d" font-family="Arial, sans-serif" font-size="6.8" font-weight="700">EV PLAZA</text>
+
+  <!-- Labels -->
+  <g fill="#1b2330" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" text-anchor="middle">
+    <text x="92" y="147">C1</text><text x="148" y="147">C2</text><text x="204" y="147">C3</text><text x="259" y="147" fill="#fff">C4</text>
+    <text x="357" y="147" fill="#fff">C5</text><text x="415" y="147">C6</text><text x="477" y="147">C7</text><text x="542" y="147">C8</text>
+    <text x="92" y="56">R1</text><text x="148" y="56">R2</text><text x="204" y="56">R3</text><text x="259" y="56">R4</text>
+    <text x="357" y="56">R5</text><text x="415" y="56">R6</text><text x="477" y="56">R7</text>
+  </g>
+  <g fill="#ffffff" stroke="#111827" stroke-width="1.2">
+    <circle cx="74" cy="168" r="2.5"/><circle cx="276" cy="168" r="2.5"/><circle cx="338" cy="168" r="2.5"/><circle cx="564" cy="168" r="2.5"/>
+  </g>
+
+  <path d="M30 16 L608 16 L608 176 L30 186 Z" fill="none" stroke="#c43da8" stroke-width="1.2" stroke-dasharray="6 3 1.5 3"/>
+
+  <rect x="12" y="256" width="616" height="16" rx="3" fill="#f3f5f8"/>
+  <text x="20" y="267" fill="#1b2330" font-family="Arial, sans-serif" font-size="7.5" font-weight="700">CITY EDGE COMMERCIAL • CAD SITE LAYOUT</text>
+  <rect x="294" y="260.5" width="7" height="7" fill="#f3983e"/><text x="305" y="267" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Corner Retail</text>
+  <rect x="372" y="260.5" width="7" height="7" fill="#d875c4"/><text x="383" y="267" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Showroom</text>
+  <rect x="440" y="260.5" width="7" height="7" fill="#777fd6"/><text x="451" y="267" fill="#44505e" font-family="Arial, sans-serif" font-size="7">Business</text>
+  <text x="618" y="267" text-anchor="end" fill="#1f5e3b" font-family="Arial, sans-serif" font-size="7.5" font-weight="700">NORTH ↑ • CLICK TO ZOOM</text>
+</svg>

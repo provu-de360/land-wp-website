@@ -1,5 +1,5 @@
 <?php
-define('LD_THEME_VERSION', '2.2');
+define('LD_THEME_VERSION', '3.0');
 
 require_once get_template_directory().'/inc/sections.php';
 
@@ -179,6 +179,11 @@ function ld_build_elementor_data(array $sec){
       continue;
     }
 
+    if($k === 'videos'){
+      $data[] = ld_build_videos_elementor($zero_pad);
+      continue;
+    }
+
     $data[] = [
       'id'=>substr(md5('s'.$k),0,7),
       'elType'=>'section',
@@ -267,6 +272,141 @@ function ld_build_plots_elementor($zero_pad){
       'isInner'=>false
     ]],
     'isInner'=>false
+  ];
+}
+
+/* Build Project Videos carousel section with Elementor Video widgets */
+function ld_build_videos_elementor($zero_pad){
+  $videos = function_exists('ld_videos_parts') ? ld_videos_parts() : ['head'=>'','cards'=>[]];
+  $video_cols = [];
+  foreach($videos['cards'] as $i=>$card){
+    $name = wp_specialchars_decode($card['name'],ENT_QUOTES);
+    $title = wp_specialchars_decode($card['title'],ENT_QUOTES);
+    $video_cols[] = [
+      'id'=>substr(md5('cvid_'.$i),0,7),
+      'elType'=>'column',
+      'isInner'=>true,
+      'settings'=>[
+        '_column_size'=>100,
+        '_inline_size'=>100,
+        'css_classes'=>'ld-glass-card ld-video-card',
+        'space_between_widgets'=>['unit'=>'px','size'=>0],
+        'padding'=>['unit'=>'px','top'=>'20','right'=>'20','bottom'=>'20','left'=>'20','isLinked'=>true]
+      ],
+      'elements'=>[
+        [
+          'id'=>substr(md5('wvid_player_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'video',
+          'settings'=>[
+            'video_type'=>'hosted',
+            'insert_url'=>'',
+            'hosted_url'=>['url'=>$card['video_url'],'id'=>''],
+            'controls'=>'yes',
+            'show_image_overlay'=>'yes',
+            'image_overlay'=>['url'=>$card['poster_url'],'id'=>''],
+            'aspect_ratio'=>'169',
+            '_css_classes'=>'ld-video-player',
+          ],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('wvid_top_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'html',
+          'settings'=>[
+            'html'=>'<div class="ld-video-top"><span class="ld-gc-tag">'.$card['tag'].'</span><span class="ld-video-dur">'.$card['badge'].'</span></div>',
+            '_css_classes'=>'ld-video-top-widget',
+          ],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('wvid_name_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'heading',
+          'settings'=>[
+            'title'=>$name,
+            'header_size'=>'h3',
+            '_css_classes'=>'ld-video-name',
+          ],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('wvid_title_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'text-editor',
+          'settings'=>[
+            'editor'=>'<p>'.$title.'</p>',
+            '_css_classes'=>'ld-video-title',
+          ],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('wvid_cad_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'image',
+          'settings'=>[
+            'image'=>['url'=>$card['layout_map_url'],'id'=>''],
+            'image_size'=>'full',
+            'link_to'=>'none',
+            '_css_classes'=>'ld-video-cad',
+          ],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('wvid_foot_'.$i),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'html',
+          'settings'=>[
+            'html'=>'<div class="ld-video-foot"><span class="ld-video-loc">'.$card['location'].'</span><a class="ld-video-cta" href="'.$card['cta_url'].'">Book Site Visit &rarr;</a></div>',
+            '_css_classes'=>'ld-video-foot-widget',
+          ],
+          'elements'=>[],
+        ],
+      ],
+    ];
+  }
+
+  $controls_html = '<div class="ld-vid-controls is-static" hidden>'
+    .'<button class="ld-vid-arrow prev" type="button" aria-label="Previous project videos">&#8249;</button>'
+    .'<div class="ld-vid-dots" role="tablist" aria-label="Project video slides"></div>'
+    .'<button class="ld-vid-arrow next" type="button" aria-label="Next project videos">&#8250;</button>'
+    .'</div>';
+
+  return [
+    'id'=>substr(md5('videos'),0,7),
+    'elType'=>'section',
+    'settings'=>['layout'=>'full_width','gap'=>'no','css_classes'=>'ld-glass-sec ld-videos-sec','padding'=>$zero_pad,'_element_id'=>'videos'],
+    'elements'=>[[
+      'id'=>substr(md5('cvideos'),0,7),
+      'elType'=>'column',
+      'settings'=>['_column_size'=>100,'padding'=>$zero_pad],
+      'elements'=>[
+        [
+          'id'=>substr(md5('wvideos_h'),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'html',
+          'settings'=>['html'=>$videos['head'],'_css_classes'=>'ld-videos-head'],
+          'elements'=>[],
+        ],
+        [
+          'id'=>substr(md5('svideos_inner'),0,7),
+          'elType'=>'section',
+          'isInner'=>true,
+          'settings'=>['layout'=>'boxed','content_width'=>['unit'=>'px','size'=>1600],'gap'=>'no','css_classes'=>'ld-videos-inner','padding'=>$zero_pad],
+          'elements'=>$video_cols,
+        ],
+        [
+          'id'=>substr(md5('wvideos_nav'),0,7),
+          'elType'=>'widget',
+          'widgetType'=>'html',
+          'settings'=>['html'=>$controls_html,'_css_classes'=>'ld-videos-controls-widget'],
+          'elements'=>[],
+        ],
+      ],
+      'isInner'=>false,
+    ]],
+    'isInner'=>false,
   ];
 }
 
